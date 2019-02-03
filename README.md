@@ -11,7 +11,8 @@ the webserver from any non-corporate provided device, and this application
 also provides a way to securely share documents between employees.
 
 ## Architecture
-![BNSS-AP][doc/bnss.jpg]
+![BNSS-AP](doc/bnss.jpg)
+
 
 ## Repository Content
 + `doc/` : contains project documentation, user guide and submitted reports
