@@ -3,12 +3,12 @@
 %
 % Original Source: http://www.howtotex.com
 % Date: February 2014
-% 
+%
 % This is a title page template which be used for articles & reports.
-% 
+%
 % This is the modified version of the original Latex template from
 % aforementioned website.
-% 
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \documentclass[10pt]{report}
@@ -51,7 +51,7 @@
 		\HRule{0.5pt} \\
 		\LARGE \textbf{\uppercase{ACME \\ Network Architecture Proposal}} \\
 		\HRule{2pt} \\ [0.5cm]
-		\small{\uppercase{Revision 1.0}} \\
+		\small{\uppercase{Revision 2.0}} \\
 		\normalsize  \vspace*{5\baselineskip}}
 
 \date{}
@@ -88,30 +88,30 @@ Additionally, ACME would like to implement secure file exchange between employee
 \subsection*{Meeting the requirements}
 \begin{enumerate}
     \item \textbf{Authenticity: }
-    Authentication of employees would involve setting up Certificate Authorities (CAs) in both sites with mutual trust, thus, any employee moving between sites having valid certificates could be trusted. Trust is implied by certificates located on corporate provided devices. As we chose the mobile device as the anchor in two-factor authentication, we propose the development of an application that can provide one-time-password (OTP) generation that could be validated by the access granting server.
+    Authentication of employees would involve setting up Certificate Authorities (CAs) in both sites with mutual trust, thus, any employee moving between sites having valid certificates could be trusted. Trust is implied by certificates located on corporate provided devices. As we chose the mobile device as the anchor in two-factor authentication, we propose the development of an application that can provide time-based one-time password (TOTP) generation that could be validated by the access granting server.
 
     \item \textbf{Secure connectivity: }
-    We plan to introduce firewalls with "deny all" policy for outside network connections, except towards the access granting server which purpose is to execute the two-factor authentication. Access from outside network is only granted when the target IP is of the web server or it is the IP of the file sharing service. Secure connectivity between the sites shall be implemented via encrypted tunnels. Resource access logging will be implemented via existing mechanism in Linux and in applications, such as Apache https access logs, and iptables syslog redirection.
-    
+    We plan to introduce firewalls with "deny all" policy for outside network connections, except towards the access granting server which purpose is to execute the two-factor authentication. Access from outside network is only granted when the target IP is of the web server or it is the IP of the file sharing service. We are planning to use a combination of state-full and application firewalls. Secure connectivity between the sites shall be implemented via encrypted tunnels. Resource access logging will be implemented via existing mechanism in Linux and in applications, such as Apache https access logs, and iptables syslog redirection.
+
     \item \textbf{Confidentiality: }
     Data exchanged between any employees, or an employee and a server will be run through encrypted protocols. For instance, HTTP request shall be redirected to HTTPS automatically.
     We propose the use of encrypted VPN based solution as a tunneling mechanism between the London and Stockholm sites.
-    
+
     \item \textbf{Secure wireless access: }
     Devices will carry our CA signed certificates, since both sites have mutually trusted CAs, authenticating the employees and granting access to resources in either site is already given.
     Without company issued certificates wireless access is denied.
-    
+
     %% !!! This really needs some clean-up and agreement on what we want or feel the need for !!!
     \item \textbf{Secure file exchange: }
-    Secure file exchange is a feature that is planned to be included in the same application that can generate the OTPs. The application planned to be a client towards a secure file server inside the corporate network. File sharing is done by granting access to a file through the application, which makes it possible for the other party to later fetch the file from the server. This also makes it possible to track request towards the file server with the same methods like in case of the web server.
-    
+    Secure file exchange is a feature that is planned to be included in the same application that can generate the TOTPs. The application planned to be a client towards a secure file server inside the corporate network. File sharing is done by granting access to a file through the application, which makes it possible for the other party to later fetch the file from the server. This also makes it possible to track request towards the file server with the same methods like in case of the web server.
+
     %% The direct transfer version ------------------------------
     %% ----------------------------------------------------------
     %The application is planned to use the device contained certificate for authenticating both the sender and receiver party. After authentication file transfer will be done via encrypted channel directly between the two mobile devices.
-    
+
     \item \textbf{Other security: }
-    We plan to set up an Intrusion Detection System (IDS) in order to alert system administrators about possibly miss behaving services and employees. Additionally, aggregated network and resource usage logs shall be periodically collected and sent to human inspection.
-    
+    We plan to set up an Intrusion Detection System (IDS), both network and host based, in order to alert system administrators about possibly miss behaving services and employees. Additionally, aggregated network and resource usage logs shall be periodically collected and sent to human inspection. We also plan to place a proxy server between the public and private network, in a DMZ to further protect the the company resources.
+
 \end{enumerate}
 %END Requirement Analysis -------------------------------------------------------
 
@@ -124,7 +124,7 @@ Additionally, ACME would like to implement secure file exchange between employee
 
 \subsection*{Implementation outline}
 In our proposal, we present a design that can securely connect two sites, one in Stockholm and one in London, but can be further expanded upon the needs of the client. The shown 2 routers act as VPN gateways between the two locations. The used VPN implementation will be either OpenVPN or IPSec enabled VPN solution. Behind the gateways we have dedicated firewalls with "deny-all" policy for ingress traffic that is not targeted to already established connection, or not targeted to port 443. Additionally, we have planned an IDS, located in each corporate subnet. Furthermore, both subnets comfort a CA, where the CAs have mutual trust. Those CAs are then used to issue certificates to all other ACME provided devices on the network, including desktops, laptops, cellphones and servers. The authentication of these devices rely on the validity of the certificates, the authentication process will follow the mTLS protocol (TLS with mutual authentication). Since the CAs trust each other, the Stockholm CA issued certificate can be used at the London site to authenticate the employee's device and vice-versa. The same certificates will be used to enable mobiles and laptops to connect to the WIFI network using EAP\_TLS.
-The routers shall be configured to only allow egress traffic or incoming packets on established connections, with the exception of port 443. Traffic destined to port 443 (HTTPS, web server) shall be routed towards the proxy servers (otherwise the connections will be denied). The proxy server will be responsible for two-factor authentication and upon success will forward the connection to the web-server acting as a bridge. The proxy is both a shield in case of DoS attacks, and offloads the two-factor authentication process from the actual web server. Moreover, the internal traffic will be directly routed to the web server, in order to assure the availability internally when the proxy is down due to any outside attack.
+The routers shall be configured to only allow egress traffic or incoming packets on established connections, with the exception of port 443. Traffic destined to port 443 (HTTPS, web server) shall be routed towards the proxy servers (otherwise the connections will be denied). The proxy server is located in a DMZ, which is isolated between 2 firewalls (public and private facing) running a host-based IDS to detect possible intrusion and cut it off its access ways to the private network if needed. The proxy server will be responsible for two-factor authentication and upon success will forward the connection to the web-server acting as a bridge. The proxy is both a shield in case of DoS attacks, and offloads the two-factor authentication process from the actual web server. Moreover, the internal traffic will be directly routed to the web server, in order to assure the availability internally when the proxy is down due to any outside attack.
 Finally, we will have a secure file sharing application on the mobile devices that enables access granting to files stored in the file sharing server to other employees. The file sharing server will be based on an SFTP, to which the application can connect and issue the creation of symbolic- or hardlinks between directories of the sharing parties. The application then can request the shared files from the SFTP server.
 
 \subsection*{Resource requirements}
@@ -141,6 +141,5 @@ We will also use the switches provided by NSS group, one for every subnet as we 
 Two mobile phones will be used for two-factor authentication and for the demonstration of the file sharing system between ACME employees.
 
 Finally, Intrusion Detection Systems will be designed and planted on various points inside our network in order to be able to detect anomalies.
-%END Proposed architecture -------------------------------------------------------
 
 \end{document}
