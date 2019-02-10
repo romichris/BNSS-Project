@@ -1,0 +1,3 @@
+[submodule "images"]
+	path = images
+	url = git@gitlab.com:zen3ger/bnss-images.git
