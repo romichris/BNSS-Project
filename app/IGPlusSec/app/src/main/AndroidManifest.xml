@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.igplussec">
 
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature android:name="android.hardware.camera" />
+    <uses-feature android:name="android.hardware.camera.autofocus" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -9,6 +14,15 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
+        <activity
+            android:name=".OtpGenerateActivity"
+            android:label="Soft-Token">
+        </activity>
+        <activity
+            android:name=".OtpScanActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:label="Scan QRCode"
+            android:theme="@style/FullscreenTheme" />
         <activity
             android:name=".SplashScreenActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
@@ -22,11 +36,11 @@
         </activity>
         <activity
             android:name=".UnlockActivity"
-            android:label="Unlock Application"/>
+            android:label="Unlock Application" />
         <activity
             android:name=".CreatePasswordActivity"
-            android:label="Setup Application Passphrase"/>
-        <activity android:name=".MainActivity"></activity>
+            android:label="Setup Application Passphrase" />
+        <activity android:name=".MainActivity" />
     </application>
 
 </manifest>
