@@ -6,11 +6,11 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 
 import com.google.zxing.Result;
+
 
 import me.dm7.barcodescanner.zxing.ZXingScannerView;
 
@@ -82,21 +82,24 @@ public class OtpScanActivity extends AppCompatActivity implements ZXingScannerVi
     @Override
     public void handleResult(Result rawResult) {
         String scanResult = rawResult.getText();
+        String secret = extractSecret(scanResult);
+
         SharedPreferences prefs = getSharedPreferences("PREFS", 0);
         SharedPreferences.Editor edit = prefs.edit();
 
-//        edit.putString("t1T0|<", scanResult);
-        edit.putString("t1T0|<", scanResult.split("=")[1]);
+        edit.putString("t1T0|<", secret);
         edit.apply();
 
-//        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-//        builder.setTitle("Scan Result");
-//        builder.setMessage(scanResult);
-//
-//        AlertDialog alert = builder.create();
-//        alert.show();
         Intent intent = new Intent(getApplicationContext(), OtpGenerateActivity.class);
         startActivity(intent);
         finish();
+    }
+
+    private String extractSecret(String result) {
+        // +7 to offset from the start of the pattern to after '='
+        int secretStart = result.indexOf("secret=") + 7;
+        int secretEnd = result.indexOf('&', secretStart);
+
+        return result.substring(secretStart, secretEnd);
     }
 }
