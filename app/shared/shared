@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+
+import os
+from syslog import syslog, LOG_INFO
+
+import config
+import link
+import meta
+
+def main():
+    mon = meta.MetaMonitor.default()
+    ln = link.Linker.default()
+    # update hook to handle metafile changes
+    def onupdate(event):
+        print(event)
+        data = meta.parse(event)
+        print(data)
+        ln.update(data)
+    # create metafile if missing for `user`
+    for user in config.USERS:
+        metafile = config.ROOT + user + '/' + config.META_FILE
+        if not os.path.exists(metafile):
+            with open(metafile, 'w+'):
+                syslog(LOG_INFO, f"init meta: {user}")
+    # start monitoring
+    mon.watch(onupdate)
+
+if __name__ != '__main__':
+    raise ImportError('shared main loop cannot be imported')
+else:
+    main()
